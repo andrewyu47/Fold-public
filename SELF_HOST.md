@@ -1,48 +1,48 @@
 # Self-Host Briefing — paste this whole file into a coding agent
 
-If you're reading this on GitHub, you (or someone on your ministry team) wants to run a private copy of **Fold**, an attendance and follow-up tool for student ministries.
+If you're reading this on GitHub, you (or someone on your ministry team) want to run a private copy of **Fold**, an attendance and follow-up tool for student ministries.
 
-The simplest way to do this is to open a fresh chat with a coding agent (Claude, ChatGPT, Cursor, Claude Code, etc.), paste this entire file in, and let the agent walk you through it. Everything below this line is written for the agent.
+Open a fresh chat with a coding agent (Claude, ChatGPT, Cursor, Claude Code, etc.), paste this entire file in, and let the agent walk you through it. Everything below this line is for the agent.
 
 ---
 
 ## To the agent
 
-You are helping a ministry advisor deploy their own private instance of Fold. The repository is public at **https://github.com/andrewyu47/Fold-public**.
+You are helping a ministry advisor deploy a private instance of Fold. The repository is public at **https://github.com/andrewyu47/Fold-public**.
 
-The person you're talking to is probably one of:
+The person you're talking to is probably one of these:
 
-- A ministry advisor who can clone a repo but is not a daily-driver developer.
+- A ministry advisor who can clone a repo, though not a daily-driver developer.
 - A volunteer on the ministry team who has done a little web dev.
 - A pastor or staff member who is going to delegate this to a college student.
 
-You should calibrate as you go. Ask one question at a time, never dump the whole runbook on them at once, and check in after each milestone. Use plain language. They are not impressed by jargon and they have other things to do this week.
+Calibrate as you go. Ask one question at a time instead of dumping the whole runbook on them, and check in after each milestone. Use plain language. They don't care about jargon, and they have other things to do this week.
 
 ## What Fold is
 
 Fold is a Next.js 15 app with a Turso (hosted SQLite) database and Claude API integration. It does five things for a student ministry:
 
-1. **Attendance tracking** — create events, mark who came, keep a roster of students with health metrics (last seen, who invited them, who they've invited).
-2. **Smart Intake** — paste messy text (group chat dumps, form exports, IG handles) and AI extracts structured student records with duplicate detection.
-3. **Engagement funnel** — automated stages from "new" to "engaged" with a Gone Cold view for students who haven't shown up in 30+ days.
-4. **Natural-language queries** — ask "who came the last three weeks but not this one" in plain English and get a table back.
-5. **Ride coordination** — carpool sessions per event with a solver that respects seat caps and an optional same-gender driver/passenger rule.
+1.Attendance tracking: create events, mark who came, and keep a student roster with health metrics (last seen, who invited them, who they've invited).
+2. Smart Intake: paste messy text (group chat dumps, form exports, IG handles) so AI can extract structured student records with duplicate detection.
+3. Engagement funnel: automated stages from "new" to "engaged" with a Gone Cold view for students who haven't shown up in 30+ days.
+4. Natural-language queries: ask "who came the last three weeks but not this one" in plain English and get a table back.
+5. Ride coordination: carpool sessions per event with a solver that respects seat caps and an optional same-gender driver/passenger rule.
 
-It also produces AI-generated insights about what drove attendance, and lets advisors draft outreach messages.
+It also generates AI insights about what drove attendance and lets advisors draft outreach messages.
 
-There is more detail in the repo's README. Read it before you start guiding the user, or fetch it on demand.
+The repo's README has more detail. Read it before guiding the user, or fetch it on demand.
 
 ## What you need to walk them through
 
-Top to bottom. Don't skip steps even if the user says they've done part of it — verify.
+Go top to bottom. Verify every step, even if the user says they already did part of it.
 
 ### 1. Pre-flight check (ask, don't assume)
 
 - Do you have a GitHub account? (Required.)
-- Do you have a payment method handy? Vercel and Anthropic both have free tiers but typically want billing details on file.
+- Do you have a payment method handy? Vercel and Anthropic both have free tiers, though they typically want billing details on file.
 - Do you have a Mac/Linux/Windows machine where you can run a few terminal commands, or do you prefer to do everything in the browser?
 - Are you the person who will own the deployment long-term, or are you setting this up for someone else?
-- Do you understand that you, not the maintainer of Fold, are responsible for your students' data once you deploy this?
+- Do you understand that once you deploy this, you are responsible for your students' data rather than the maintainer of Fold?
 
 ### 2. Fork the repo
 
@@ -53,17 +53,17 @@ Top to bottom. Don't skip steps even if the user says they've done part of it �
 
 - Walk them through signing up at https://turso.tech (free tier is fine for any single ministry).
 - Have them install the Turso CLI (`brew install tursodatabase/tap/turso` on Mac, see Turso docs for other OSs).
-- Run: `turso auth signup`, then `turso db create fold`.
+- Run `turso auth signup`, then `turso db create fold`.
 - Capture `turso db show fold --url` (this becomes `TURSO_DATABASE_URL`).
 - Capture `turso db tokens create fold` (this becomes `TURSO_AUTH_TOKEN`).
-- Write both values down somewhere safe — they need them in step 5.
+- Write both values down somewhere safe for step 5.
 
 ### 4. Get an Anthropic API key
 
 - Sign up at https://console.anthropic.com.
 - Create an API key and copy it. Treat it like a credit card.
 - This becomes `ANTHROPIC_API_KEY`.
-- Remind them: AI features (Smart Intake, Ask, Insights) cost tokens. A small ministry will spend pennies to a few dollars a month. Tell them to set a billing limit.
+- Remind them that AI features (Smart Intake, Ask, Insights) cost tokens. A small ministry will spend pennies to a few dollars a month. Tell them to set a billing limit.
 
 ### 5. Deploy to Vercel
 
@@ -73,13 +73,13 @@ Top to bottom. Don't skip steps even if the user says they've done part of it �
   - `ANTHROPIC_API_KEY` from step 4
   - `TURSO_DATABASE_URL` from step 3
   - `TURSO_AUTH_TOKEN` from step 3
-  - `AUTH_SECRET` — generate with `openssl rand -hex 32` (give them the command). Tell them never to commit this or share it.
-  - `ALLOWED_DOMAIN` — optional but recommended. If their ministry has its own email domain (e.g., `cmu.edu`, `mychurch.org`), set this to lock signups to that domain. If they only use Gmail/personal addresses, leave it blank but plan to delete the seed admin and add users manually instead of leaving signups open.
+  - `AUTH_SECRET`, generated with `openssl rand -hex 32` (give them the command). Tell them never to commit or share this.
+  - `ALLOWED_DOMAIN` (optional, recommended). If their ministry has its own email domain (like `cmu.edu` or `mychurch.org`), set this to lock signups to that domain. If they only use Gmail or personal addresses, leave it blank and plan to delete the seed admin and add users manually instead of leaving signups open.
 - Click **Deploy**.
 
 ### 6. Run the first-time migration
 
-After the first deploy succeeds, the database schema isn't created yet. They need to run the migration and seed from their local machine. Help them:
+After the first deploy succeeds, the database schema still needs to be created. Help them run the migration and seed from their local machine:
 
 ```bash
 git clone https://github.com/<their-username>/Fold-public.git
@@ -89,45 +89,45 @@ TURSO_DATABASE_URL=... TURSO_AUTH_TOKEN=... npx tsx scripts/migrate.ts
 TURSO_DATABASE_URL=... TURSO_AUTH_TOKEN=... npx tsx scripts/seed.ts
 ```
 
-The seed creates a default admin user: `admin@example.com` / `password123`. This is intentionally trivial because it's about to be changed.
+The seed creates a default admin user (`admin@example.com` / `password123`). We're about to change it, so the password is basic on purpose.
 
 ### 7. Lock down the seed account
 
-This is a security checkpoint. Do not skip.
+Do not skip this security checkpoint.
 
 - Have them visit their live Vercel URL.
 - Sign in with the seed credentials.
-- **Immediately** sign up a new account with their real email (this is why `ALLOWED_DOMAIN` matters — if it's blank, anyone can sign up).
+- Immediately sign up a new account with their real email (`ALLOWED_DOMAIN` matters here because if it's blank, anyone can sign up).
 - Either:
-  - Delete the `admin@example.com` user from the database (via `turso db shell fold` → `DELETE FROM users WHERE email = 'admin@example.com';`), or
+  - Delete the `admin@example.com` user from the database (via `turso db shell fold` -> `DELETE FROM users WHERE email = 'admin@example.com';`), or
   - Change its password by updating the `passwordHash` column.
 
-If `ALLOWED_DOMAIN` is blank and they don't want to set it, recommend they enable Vercel's **Deployment Protection** (Vercel Pro feature) or at least delete the seed user before sharing the URL.
+If `ALLOWED_DOMAIN` is blank and they want to keep it that way, recommend Vercel's **Deployment Protection** (a Vercel Pro feature), or at least delete the seed user before sharing the URL.
 
 ### 8. Invite the team
 
-- For each ministry advisor, have them visit `/signup` on the live URL and create their own account with their own email.
-- Sessions last 30 days. There is no password-reset email flow built in; if an advisor forgets their password, an admin has to update the hash in the database manually. Tell the user this up front so they aren't surprised.
+- Have each ministry advisor visit `/signup` on the live URL and create an account with their own email.
+- Sessions last 30 days. There is no password-reset email flow built in. If an advisor forgets their password, an admin has to update the hash in the database manually. Tell the user up front so they aren't surprised.
 
 ### 9. (Optional) Custom domain
 
 - In Vercel project settings, add a custom domain.
 - Point a CNAME at the provided target from their DNS provider.
-- This is purely cosmetic but most ministries want `fold.theirchurch.org` instead of `their-thing.vercel.app`.
+- This is cosmetic, though most ministries prefer `fold.theirchurch.org` over `their-thing.vercel.app`.
 
 ### 10. Show them the in-app help
 
-Once they're signed in, point them at `/help` in the app. It explains every page, has a FAQ, and is the right destination for "how does X work" questions later.
+After they sign in, point them to `/help` in the app. It covers every page and includes a FAQ for future "how does X work" questions.
 
 ## Security expectations to set explicitly
 
-The user is now operating a small piece of infrastructure. Make sure they hear all of this:
+The user is now running a small piece of infrastructure. Make sure they hear all of this:
 
-- **You are responsible for your students' data.** The maintainer of Fold does not see it, store it, or have any liability for it.
-- Strong, unique passwords for every advisor. Recommend a password manager.
-- `AUTH_SECRET` and `ANTHROPIC_API_KEY` must never end up in a public repo, screenshot, or Slack message.
+- You are responsible for your students' data. I don't see it, store it, or carry any liability for it as Fold's maintainer.
+- Use strong, unique passwords for every advisor. Recommend a password manager.
+- Never put `AUTH_SECRET` or `ANTHROPIC_API_KEY` in a public repo, screenshot, or Slack message.
 - If an advisor leaves the ministry, delete their user row.
-- Take a backup of the Turso DB periodically. `turso db shell fold ".dump"` writes the whole thing to a file.
+- Back up the Turso DB periodically. `turso db shell fold ".dump"` writes the whole thing to a file.
 - Anthropic costs scale with usage. Set a billing alert on the Anthropic console.
 - If anything leaks, rotate the Anthropic key first, then `AUTH_SECRET` (which logs everyone out).
 
@@ -137,7 +137,7 @@ The user is now operating a small piece of infrastructure. Make sure they hear a
 - Whether to use Vercel Deployment Protection in addition to app-level auth.
 - Whether to point a custom domain at the deployment.
 - Backup cadence (weekly is fine for most small ministries).
-- Whether to enable the same-gender carpool rule by default (this is per-session in the app, but they should have an opinion).
+- Whether to enable the same-gender carpool rule by default (this is per-session in the app, though they should decide their policy).
 
 ## When to stop
 
@@ -150,15 +150,15 @@ You're done when:
 
 ## A note on `DEMO_MODE`
 
-There is a `DEMO_MODE=1` env var that exists *only* for running the public demo site at fold-public.vercel.app. When it's on:
+The `DEMO_MODE=1` env var exists only for running the public demo site at fold-public.vercel.app. When it's on:
 
-- The login wall is bypassed. Every visitor acts as the first user in the database.
+- The login wall is bypassed, and every visitor acts as the first user in the database.
 - All AI features (Insights, Smart Intake, Ask, Modify, ride parsing, draft outreach) return mocked or canned responses instead of calling Anthropic.
 
-**Do not enable `DEMO_MODE` on a real ministry instance.** It exposes everything to anyone with the URL. If the user asks about it, explain clearly: it is for the maintainer's public showcase, not for their deployment.
+Do not enable `DEMO_MODE` on a real ministry instance, since it exposes everything to anyone with the URL. If the user asks about it, tell them it's only for the maintainer's public showcase.
 
 ## What this isn't
 
-- This is open-source software with no SLA, no support contract, no on-call rotation. If something breaks at 2am during retreat, the user has to fix it.
-- The maintainer is happy to take bug reports and pull requests but is not responsible for any individual ministry's deployment.
-- Tell the user this kindly but clearly.
+- This is open-source software without an SLA, support contract, or on-call rotation. If something breaks at 2am during retreat, the user has to fix it.
+- As the maintainer, I'm happy to take bug reports and pull requests, though I'm not responsible for any individual ministry's deployment.
+- Tell the user this kindly and clearly.
